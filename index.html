@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Chronomètre Pro - All-in-One</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap');
+        .font-mono-custom { font-family: 'JetBrains Mono', monospace; }
+    </style>
+</head>
+<body class="bg-slate-950 flex items-center justify-center min-h-screen font-sans">
+
+    <div class="bg-slate-900 p-10 rounded-[2.5rem] shadow-2xl border border-slate-800 text-center w-full max-w-sm mx-4">
+        <h1 class="text-slate-500 uppercase tracking-[0.3em] text-[10px] mb-8 font-black">Performance Timer</h1>
+        
+        <div id="display" class="text-5xl font-mono-custom text-emerald-400 mb-10 tracking-tighter">
+            00:00:00<span class="text-xl text-emerald-800">.00</span>
+        </div>
+
+        <div class="flex flex-col gap-3">
+            <button id="startStopBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-2xl transition-all duration-200 active:scale-[0.98] shadow-lg shadow-emerald-900/20">
+                Démarrer
+            </button>
+            <button id="resetBtn" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-4 rounded-2xl transition-all duration-200 active:scale-[0.98]">
+                Réinitialiser
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIQUE JAVASCRIPT ---
+        const display = document.getElementById('display');
+        const startStopBtn = document.getElementById('startStopBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let startTime;
+        let elapsedTime = 0;
+        let timerInterval;
+
+        // Formater le temps en HH:MM:SS.CC
+        function timeToString(time) {
+            let diffInHrs = time / 3600000;
+            let hh = Math.floor(diffInHrs);
+
+            let diffInMin = (diffInHrs - hh) * 60;
+            let mm = Math.floor(diffInMin);
+
+            let diffInSec = (diffInMin - mm) * 60;
+            let ss = Math.floor(diffInSec);
+
+            let diffInMs = (diffInSec - ss) * 100;
+            let ms = Math.floor(diffInMs);
+
+            let formattedHH = hh.toString().padStart(2, "0");
+            let formattedMM = mm.toString().padStart(2, "0");
+            let formattedSS = ss.toString().padStart(2, "0");
+            let formattedMS = ms.toString().padStart(2, "0");
+
+            return `${formattedHH}:${formattedMM}:${formattedSS}<span class="text-xl text-emerald-800">.${formattedMS}</span>`;
+        }
+
+        function print(txt) {
+            display.innerHTML = txt;
+        }
+
+        function start() {
+            startTime = Date.now() - elapsedTime;
+            timerInterval = setInterval(function() {
+                elapsedTime = Date.now() - startTime;
+                print(timeToString(elapsedTime));
+            }, 10); // Précision à 10ms
+            
+            updateUI(true);
+        }
+
+        function stop() {
+            clearInterval(timerInterval);
+            updateUI(false);
+        }
+
+        function reset() {
+            clearInterval(timerInterval);
+            print('00:00:00<span class="text-xl text-emerald-800">.00</span>');
+            elapsedTime = 0;
+            updateUI(false);
+        }
+
+        function updateUI(isRunning) {
+            if (isRunning) {
+                startStopBtn.innerText = "Arrêter";
+                startStopBtn.classList.replace("bg-emerald-600", "bg-red-600");
+                startStopBtn.classList.replace("hover:bg-emerald-500", "hover:bg-red-500");
+            } else {
+                startStopBtn.innerText = "Démarrer";
+                startStopBtn.classList.replace("bg-red-600", "bg-emerald-600");
+                startStopBtn.classList.replace("hover:bg-red-500", "hover:bg-emerald-500");
+            }
+        }
+
+        // Écouteurs d'événements
+        startStopBtn.addEventListener("click", () => {
+            if (startStopBtn.innerText === "Démarrer") {
+                start();
+            } else {
+                stop();
+            }
+        });
+
+        resetBtn.addEventListener("click", reset);
+    </script>
+</body>
+</html>
